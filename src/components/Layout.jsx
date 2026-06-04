@@ -1,11 +1,26 @@
 import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import useStore from "../store/useStore";
 import { motion } from "framer-motion";
 
 const Layout = () => {
-  const { sidebarOpen } = useStore();
+  const { sidebarOpen, setSidebarOpen } = useStore();
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const syncSidebarForViewport = (event = mediaQuery) => {
+      setSidebarOpen(!event.matches);
+    };
+
+    syncSidebarForViewport();
+    mediaQuery.addEventListener("change", syncSidebarForViewport);
+
+    return () => {
+      mediaQuery.removeEventListener("change", syncSidebarForViewport);
+    };
+  }, [setSidebarOpen]);
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">

@@ -65,6 +65,7 @@ const Questions = () => {
       questionType: q.questionType,
       difficulty: q.difficulty,
       rationale: q.reasoning,
+      sourceQuestion: q.sourceQuestion || "",
       appearedInYears: q.appearedInYears || [],
     }),
   );
@@ -72,9 +73,6 @@ const Questions = () => {
     aiQuestions.length > 0
       ? aiQuestions
       : selectedPrediction?.generatedQuestions || [];
-  const topQuestionPatterns = (
-    selectedPrediction?.questionPredictions || []
-  ).slice(0, 5);
 
   const openCourseModal = async (course) => {
     setSelectedCourseRecord(course);
@@ -121,8 +119,8 @@ const Questions = () => {
           Course Questions
         </h2>
         <p className="text-gray-500 mt-1">
-          Open a course to view the generated likely exam questions for that
-          course
+          Open a course to view AI-generated predicted questions derived from
+          its past papers and lecturer notes
         </p>
       </motion.div>
 
@@ -183,7 +181,7 @@ const Questions = () => {
               </div>
 
               <p className="text-sm text-accent font-medium">
-                Tap to open generated questions
+                Tap to open predicted questions
               </p>
             </button>
           ))}
@@ -215,8 +213,8 @@ const Questions = () => {
                   {selectedCourseRecord.code} - {selectedCourseRecord.name}
                 </h3>
                 <p className="text-sm text-gray-500 mt-1 leading-6">
-                  Latest generated exam questions and strongest predicted
-                  question patterns for this course.
+                  New questions generated from past papers and lecturer notes,
+                  each with a probability of appearing in the upcoming exam.
                 </p>
               </div>
               <button
@@ -242,118 +240,119 @@ const Questions = () => {
                       <ClipboardDocumentListIcon className="w-5 h-5 text-accent mt-0.5" />
                       <div>
                         <h4 className="font-semibold text-primary-dark">
-                          Generated Likely Exam Questions
+                          Predicted Exam Questions
                         </h4>
                         <p className="text-sm text-gray-600 mt-1 leading-6">
-                          These questions were generated from past-question
-                          comparison, repeated years, and lecturer note signals
-                          for this course.
+                          These are newly generated questions based on past-paper
+                          patterns, recurring topics, and lecturer note signals.
+                          Each question is a reformulation — close to a real past
+                          question but reworded for the upcoming exam.
                         </p>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-3">
-                    {generatedQuestions.map((question, index) => (
-                      <div
-                        key={`${selectedCourseRecord._id}-${index}`}
-                        className="rounded-xl border border-gray-100 p-4"
-                      >
-                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-2">
-                          <p className="text-sm font-semibold text-primary-dark">
-                            Generated Question {index + 1}
-                          </p>
-                          <div className="flex flex-wrap gap-2 text-xs text-gray-500">
-                            <span className="px-2 py-1 rounded-full bg-gray-100">
-                              {question.topicName || "Course Pattern"}
-                            </span>
-                            <span className="px-2 py-1 rounded-full bg-gray-100">
-                              {question.questionType || "Theory"}
-                            </span>
-                            <span className="px-2 py-1 rounded-full bg-gray-100">
-                              {question.difficulty || "Medium"}
-                            </span>
-                            {question.appearedInYears?.length > 0 && (
-                              <span className="px-2 py-1 rounded-full bg-blue-50 text-blue-600">
-                                {question.appearedInYears.join(", ")}
+                    {generatedQuestions.map((question, index) => {
+                      const pct = Math.round((question.probability || 0) * 100);
+                      const barColor =
+                        pct >= 75
+                          ? "bg-green-500"
+                          : pct >= 50
+                            ? "bg-yellow-400"
+                            : "bg-red-400";
+                      return (
+                        <div
+                          key={`${selectedCourseRecord._id}-${index}`}
+                          className="rounded-xl border border-gray-100 p-4"
+                        >
+                          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+                            <p className="text-sm font-semibold text-primary-dark">
+                              Predicted Question {index + 1}
+                            </p>
+                            <div className="flex flex-wrap gap-2 text-xs text-gray-500">
+                              <span className="px-2 py-1 rounded-full bg-gray-100">
+                                {question.topicName || "Course Pattern"}
                               </span>
-                            )}
-                            <span className="px-2 py-1 rounded-full bg-accent/10 text-accent font-semibold">
-                              {Math.round((question.probability || 0) * 100)}%
-                            </span>
+                              <span className="px-2 py-1 rounded-full bg-gray-100">
+                                {question.questionType || "Theory"}
+                              </span>
+                              <span className="px-2 py-1 rounded-full bg-gray-100">
+                                {question.difficulty || "Medium"}
+                              </span>
+                              {question.appearedInYears?.length > 0 && (
+                                <span className="px-2 py-1 rounded-full bg-blue-50 text-blue-600">
+                                  {question.appearedInYears.join(", ")}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                        <p className="text-sm text-gray-700 leading-6">
-                          {question.text}
-                        </p>
-                        {question.rationale && (
-                          <p className="text-xs text-gray-500 mt-3 leading-5">
-                            {question.rationale}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              ) : topQuestionPatterns.length > 0 ? (
-                <>
-                  <div className="rounded-2xl border border-gray-100 bg-gray-50 p-4">
-                    <div className="flex items-start gap-3">
-                      <DocumentTextIcon className="w-5 h-5 text-accent mt-0.5" />
-                      <div>
-                        <h4 className="font-semibold text-primary-dark">
-                          No generated questions yet
-                        </h4>
-                        <p className="text-sm text-gray-600 mt-1 leading-6">
-                          This course has prediction results, but no generated
-                          questions were saved in the latest run. The strongest
-                          predicted question patterns are shown below.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="space-y-3">
-                    {topQuestionPatterns.map((question, index) => (
-                      <div
-                        key={
-                          question.question ||
-                          `${selectedCourseRecord._id}-pattern-${index}`
-                        }
-                        className="rounded-xl border border-gray-100 p-4"
-                      >
-                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-2">
-                          <p className="text-sm font-semibold text-primary-dark">
-                            Pattern {index + 1}
-                          </p>
-                          <div className="flex flex-wrap gap-2 text-xs text-gray-500">
-                            <span className="px-2 py-1 rounded-full bg-gray-100">
-                              {question.suggestedQuestionType || "Theory"}
-                            </span>
-                            <span className="px-2 py-1 rounded-full bg-gray-100">
-                              {question.suggestedDifficulty || "Medium"}
-                            </span>
-                            <span className="px-2 py-1 rounded-full bg-accent/10 text-accent">
-                              {Math.round((question.probability || 0) * 100)}%
-                            </span>
+                          {/* Probability bar */}
+                          <div className="mb-3">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs text-gray-500">Likelihood of appearing</span>
+                              <span
+                                className={`text-sm font-bold ${
+                                  pct >= 75
+                                    ? "text-green-600"
+                                    : pct >= 50
+                                      ? "text-yellow-600"
+                                      : "text-red-500"
+                                }`}
+                              >
+                                {pct}%
+                              </span>
+                            </div>
+                            <div className="w-full bg-gray-100 rounded-full h-2">
+                              <div
+                                className={`${barColor} h-2 rounded-full transition-all`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
                           </div>
+
+                          <p className="text-sm text-gray-800 font-medium leading-6">
+                            {question.text}
+                          </p>
+
+                          {question.sourceQuestion && (
+                            <details className="mt-3">
+                              <summary className="text-xs text-gray-400 cursor-pointer select-none hover:text-gray-600">
+                                View source past question
+                              </summary>
+                              <p className="text-xs text-gray-500 mt-1 leading-5 pl-2 border-l-2 border-gray-200">
+                                {question.sourceQuestion}
+                              </p>
+                            </details>
+                          )}
+
+                          {question.rationale && (
+                            <p className="text-xs text-gray-400 mt-2 leading-5">
+                              {question.rationale}
+                            </p>
+                          )}
                         </div>
-                        <p className="text-sm text-gray-700 leading-6">
-                          {question.questionText}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </>
               ) : (
                 <div className="rounded-xl bg-gray-50 p-6 text-sm text-gray-500 space-y-3">
-                  <p>
-                    No generated questions are available for this course yet.
-                  </p>
-                  <p>
-                    Upload past questions for this course and run prediction to
-                    populate this modal.
-                  </p>
+                  <div className="flex items-start gap-3">
+                    <DocumentTextIcon className="w-5 h-5 text-accent mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="font-semibold text-primary-dark text-sm">
+                        No predicted questions yet
+                      </p>
+                      <p className="mt-1 leading-6">
+                        Upload past questions and notes for this course, then
+                        run &ldquo;Generate Predictions&rdquo; from the
+                        Predictions page to generate reformulated exam
+                        questions with probability scores.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               )}
 

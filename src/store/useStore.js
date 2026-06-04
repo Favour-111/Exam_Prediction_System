@@ -188,6 +188,7 @@ const useStore = create(
 
       toggleSidebar: () =>
         set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+      setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
       setLoading: (loading) => set({ loading }),
 
       setSelectedCourse: (course) => set({ selectedCourse: course || null }),
