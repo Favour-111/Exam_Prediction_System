@@ -195,6 +195,7 @@ const Register = () => {
                       onChange={handleChange}
                       className="input-field pl-10"
                       placeholder="CS"
+                      required
                     />
                   </div>
                 </div>

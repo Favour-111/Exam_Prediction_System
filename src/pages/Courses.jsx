@@ -81,7 +81,9 @@ const Courses = () => {
       return;
     }
 
-    if (!newCourse.department.trim()) {
+    const courseDepartment = user?.department || newCourse.department;
+
+    if (!courseDepartment.trim()) {
       toast.error("Department is required");
       return;
     }
@@ -91,6 +93,7 @@ const Courses = () => {
       const createdCourse = await createCourse({
         ...newCourse,
         code: newCourse.code.trim().toUpperCase(),
+        department: courseDepartment,
       });
       setSelectedCourse(createdCourse._id);
       setShowCreateModal(false);
@@ -382,11 +385,9 @@ const Courses = () => {
                   </label>
                   <input
                     type="text"
-                    value={newCourse.department}
-                    onChange={(e) =>
-                      setNewCourse({ ...newCourse, department: e.target.value })
-                    }
-                    className="input-field"
+                    value={user?.department || newCourse.department}
+                    readOnly
+                    className="input-field bg-gray-50 text-gray-500 cursor-not-allowed"
                     placeholder="e.g., Computer Science"
                   />
                 </div>
