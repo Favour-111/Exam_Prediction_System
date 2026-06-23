@@ -179,7 +179,6 @@ const Register = () => {
                   >
                     <option value="student">Student</option>
                     <option value="lecturer">Lecturer</option>
-                    <option value="admin">Admin</option>
                   </select>
                 </div>
                 <div>
